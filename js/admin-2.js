@@ -88,9 +88,18 @@ function renderKpiDelta(elId, curr, prev, higherIsBad) {
   }
 }
 
+// Adds help given outside the portal (js/offline-totals.js), as the public pages do.
+function withOfflineTotals(stats) {
+  const extra = window.MP_OFFLINE ? window.MP_OFFLINE.needs : 0;
+  const fulfilled = stats.fulfilled_count + extra;
+  const total = stats.total_needs + extra;
+  const rate = total > 0 ? Math.round((fulfilled / total) * 1000) / 10 : 0;
+  return { ...stats, fulfilled_count: fulfilled, total_needs: total, fulfillment_rate: rate };
+}
+
 async function loadStats() {
   try {
-    const s = await apiGet('/admin/stats');
+    const s = withOfflineTotals(await apiGet('/admin/stats'));
 
     // Read previous values from sessionStorage for delta
     const prev = JSON.parse(sessionStorage.getItem('mp_kpi_prev') || 'null');
